@@ -34189,7 +34189,14 @@ WS.define('editor/toolbox', function (require, exports, module) {
       head.addEventListener('click', () => {
         if (collapsed.has(flag)) collapsed.delete(flag); else collapsed.add(flag);
         try { studio.storage.setItem(COLLAPSED_KEY, JSON.stringify(Array.from(collapsed))); } catch (e) { /* quota */ }
+        // Template sections sit far down the list: keep the scroll position (and the focus) where it was.
+        const keep = o.keepScroll ? body.scrollTop : null;
         render();
+        if (keep !== null) {
+          body.scrollTop = keep;
+          const again = Array.from(body.querySelectorAll('.ws-tb-section')).find((s) => s.dataset.section === id);
+          if (again) again.querySelector('.ws-tb-head').focus({ preventScroll: true });
+        }
       });
       return sec;
     }
@@ -34239,7 +34246,7 @@ WS.define('editor/toolbox', function (require, exports, module) {
         const part = tl.filter((t) => (t.category || '') === k.id);
         if (!part.length) return;
         const title = h('span', {}, h('span', { text: '템플릿' }), h('span', { class: 'ws-tb-kind', text: k.label }));
-        body.appendChild(section('templates:' + k.id, title, h('div', { class: 'ws-tb-templates' }, part.map(templateCard)), { forceOpen: !!q, closedByDefault: i > 1 }));
+        body.appendChild(section('templates:' + k.id, title, h('div', { class: 'ws-tb-templates' }, part.map(templateCard)), { forceOpen: !!q, closedByDefault: i > 1, keepScroll: true }));
       });
       if (!shown.length && !tl.length) body.appendChild(h('div', { class: 'ws-tb-none', text: '결과 없음' }));
     }
